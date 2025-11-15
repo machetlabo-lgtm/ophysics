@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محاكاة البندول - oPhysics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+            direction: rtl;
+            background: 
+                linear-gradient(135deg, rgba(10, 30, 60, 0.85) 0%, rgba(25, 65, 120, 0.8) 50%, rgba(40, 100, 180, 0.75) 100%),
+                url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%230a1e3c"/><path d="M30,20 L70,20 L80,40 L70,60 L30,60 L20,40 Z" fill="%2316427a" opacity="0.3"/><circle cx="50" cy="40" r="15" fill="%232864b4" opacity="0.2"/></svg>');
+            background-size: cover;
+            background-attachment: fixed;
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        h1 {
+            font-size: 2.8em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ffffff, #a8d8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.3em;
+            font-weight: 300;
+            color: #e0f0ff;
+            margin-bottom: 15px;
+        }
+
+        .design-credit {
+            background: linear-gradient(135deg, rgba(46, 125, 50, 0.3) 0%, rgba(56, 142, 60, 0.2) 100%);
+            padding: 15px 25px;
+            border-radius: 15px;
+            margin: 20px auto;
+            max-width: 500px;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            backdrop-filter: blur(5px);
+        }
+
+        .design-credit p {
+            margin: 5px 0;
+            font-weight: 600;
+        }
+
+        .design-credit .arabic {
+            font-size: 1.1em;
+            color: #c8e6c9;
+        }
+
+        .design-credit .english {
+            font-size: 0.9em;
+            color: #a5d6a7;
+            font-style: italic;
+        }
+
+        #simulation-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 15px;
+            margin: 30px auto;
+            box-shadow: 
+                0 10px 30px rgba(0, 0, 0, 0.4),
+                0 0 0 1px rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        iframe {
+            width: 100%;
+            height: 900px;
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .info-sections {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .credits, .warning {
+            padding: 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .credits {
+            background: linear-gradient(135deg, rgba(121, 85, 72, 0.3) 0%, rgba(141, 110, 99, 0.2) 100%);
+            border: 1px solid rgba(188, 170, 164, 0.3);
+        }
+
+        .warning {
+            background: linear-gradient(135deg, rgba(255, 152, 0, 0.3) 0%, rgba(255, 167, 38, 0.2) 100%);
+            border: 1px solid rgba(255, 183, 77, 0.3);
+        }
+
+        .section-title {
+            font-size: 1.4em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #ffd54f;
+            text-align: center;
+        }
+
+        .credits .section-title {
+            color: #ffab91;
+        }
+
+        .content {
+            font-size: 1.1em;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .content p {
+            margin-bottom: 10px;
+        }
+
+        .arabic-text {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #e3f2fd;
+        }
+
+        .english-text {
+            font-size: 1em;
+            color: #bbdefb;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .info-sections {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            iframe {
+                height: 600px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>أضخم محاكاة تفاعلية في الفيزياء لمستوى المتوسط والثانوي</h1>
+            <div class="subtitle">الهدف أن نحبّب الفيزياء لتلاميذنا ونبسطها قدر المستطاع</div>
+            
+            <div class="design-credit">
+                <p class="arabic">تصميم الصفحة من إعداد المخبري: إبراهيم معشت</p>
+                <p class="english">Page design by laboratory technician: Brahim Machet</p>
+            </div>
+        </div>
+        
+        <div id="simulation-container">
+            <iframe 
+                src="https://ophysics.com/f3a.html" 
+                title="محاكاة تفاعلية للبندول">
+            </iframe>
+        </div>
+
+        <div class="info-sections">
+            <div class="credits">
+                <div class="section-title">حقوق المحاكاة</div>
+                <div class="content">
+                    <p class="arabic-text">المحاكاة مقدمة من موقع oPhysics مع جميع الحقوق المحفوظة</p>
+                    <p class="english-text">Simulation provided by oPhysics website with all rights reserved</p>
+                </div>
+            </div>
+
+            <div class="warning">
+                <div class="section-title">تنبيه هام</div>
+                <div class="content">
+                    <p class="arabic-text">هذه المحاكاة لا تعوض أبداً العمل المخبري الواقعي</p>
+                    <p class="arabic-text">على المخبري والأستاذ التعاون معاً لضمان نقل المعلومة الصحيحة</p>
+                    <p class="english-text">This simulation never replaces real laboratory work</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
